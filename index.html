@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise 💗</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pink: #ff75a0;
+            --deep-pink: #e91e63;
+            --soft-pink: #fce4ec;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            background-attachment: fixed;
+            color: #4a1c30;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Improved Heart Swirl Effect --- */
+        #heart-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart-bg {
+            position: absolute;
+            animation: swirlAround linear forwards;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        @keyframes swirlAround {
+            0% {
+                transform: translateY(110vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: translateY(50vh) translateX(50px) rotate(180deg);
+            }
+
+            100% {
+                transform: translateY(-10vh) translateX(-20px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* --- Layout & Typography --- */
+        .page {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            position: absolute;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .active {
+            display: flex;
+            animation: fadeInScale 0.8s forwards;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .gift-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 50px 40px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(3rem, 12vw, 4.5rem);
+            margin: 10px 0;
+            color: var(--deep-pink);
+        }
+
+        /* --- Page 0: Login --- */
+        .avatar-glow {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            box-shadow: 0 0 20px var(--pink);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 117, 160, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(255, 117, 160, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 117, 160, 0);
+            }
+        }
+
+        /* --- Page 2: 3D Gallery --- */
+        .gallery-scene {
+            width: 250px;
+            height: 350px;
+            perspective: 2000px;
+            margin: 20px 0;
+        }
+
+        .carousel {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .carousel__cell {
+            position: absolute;
+            width: 230px;
+            height: 320px;
+            left: 10px;
+            top: 10px;
+            border: 10px solid white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            -webkit-box-reflect: below 15px linear-gradient(transparent, rgba(255, 255, 255, 0.2));
+        }
+
+        .carousel__cell img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- NEW Page 3: Scroll Gallery --- */
+        .scroll-container {
+            width: 300px;
+            height: 450px;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            border-radius: 20px;
+            border: 8px solid white;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Chrome/Safari */
+
+        .scroll-item {
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            flex-shrink: 0;
+        }
+
+        .scroll-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Page 4: The Letter --- */
+        .letter-paper {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            max-width: 400px;
+            width: 85%;
+            max-height: 380px; /* Constraints height to prevent overflow */
+            overflow-y: auto; /* Enables scrollbar inside the letter paper */
+            transform: rotate(-1deg);
+            box-sizing: border-box;
+            scrollbar-width: thin; /* Neat scrollbar for Firefox */
+        }
+
+        /* Webkit scrollbar stylings for Letter Paper */
+        .letter-paper::-webkit-scrollbar {
+            width: 6px;
+        }
+        .letter-paper::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .wax-seal {
+            position: sticky; /* Switched to sticky so it remains beautifully placed */
+            bottom: 0px;
+            float: right;
+            width: 60px;
+            height: 60px;
+            background: #b22222;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: gold;
+            font-family: 'Dancing Script';
+            font-size: 1.5rem;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            transform: rotate(10deg);
+            z-index: 5;
+            margin-top: 10px;
+        }
+
+        /* --- General UI --- */
+        .btn {
+            background: linear-gradient(45deg, var(--pink), var(--deep-pink));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(233, 30, 99, 0.4);
+        }
+
+        .btn-skip {
+            background: transparent;
+            color: var(--deep-pink);
+            border: 1px dashed var(--deep-pink);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-skip:hover {
+            background: var(--soft-pink);
+            transform: scale(1.05);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-family: inherit;
+            outline: none;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="heart-container"></div>
+
+    <section id="page0" class="page active">
+        <div class="gift-card">
+            <div class="avatar-glow">🎁</div>
+            <div
+                style="text-transform: uppercase; letter-spacing: 3px; font-size: 0.7rem; font-weight: bold; color: var(--pink);">
+                Love Access</div>
+            <h1> Thangaa kutty!</h1>
+            <p style="opacity: 0.7; font-size: 0.9rem;">Please enter love Code ❤️</p>
+            <input type="text" id="username" class="login-input" placeholder="Username">
+            <input type="password" id="password" class="login-input" placeholder="Password">
+            <p id="error" style="color: var(--deep-pink); font-size: 0.8rem; display:none;">Oops! Try again with love ❤️
+            </p>
+            <button class="btn" onclick="checkLogin()">Unlock Love world ✨</button>
+        </div>
+    </section>
+
+    <section id="page1" class="page">
+        <div class="gift-card">
+            <h1 style="font-size: 3.5rem;">Hpy B'day Bubba ❤️</h1>
+            <p style="line-height: 1.6;">･Happy Birthday, En Kanavane ❤️
+              ･En vaalkaiyin azhagana paguthi nee dhaan.<br>
+               ･En santhoshathirkum nimmadhikkum kaaranam nee dhaan.<br>
+               ･Eppodhum ippadiye en kooda santhoshama irukkanum. 🎂✨❤️
+            </p>
+            <button class="btn" onclick="navTo(2)">My Mine✨</button>
+        </div>
+    </section>
+
+    <section id="page2" class="page">
+        <h2 style="color: var(--deep-pink); font-family: 'Dancing Script'; font-size: 2.5rem; margin-bottom: 0;">My World</h2>
+        <div class="gallery-scene">
+            <div class="carousel" id="carousel">
+                <div class="carousel__cell"><img src="assets/i-1.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-2.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-3.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-4.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-5.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-6.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-7.jpg"></div>
+                <div class="carousel__cell"><img src="assets/i-8.jpg"></div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 20px; margin-top: 40px;">
+            <button class="btn" onclick="rotateCarousel(-1)">PREV </button>
+            <button class="btn" onclick="rotateCarousel(1)">NEXT</button>
+        </div>
+        <button class="btn" style="background: #e91e63; margin-top: 20px;" onclick="navTo(3)">Our Memories 🌸</button>
+    </section>
+
+    <section id="page3" class="page">
+        <h2 style="color: var(--deep-pink); font-family: 'Dancing Script'; font-size: 2.5rem; margin: 0 0 10px 0;">Our
+            Memories Thangoo💖</h2>
+        <p style="font-size: 0.8rem; margin-bottom: 10px; opacity: 0.6;">Scroll Beautiful Moments 📜</p>
+        <div class="scroll-container">
+            <div class="scroll-item"><img src="assets/m-1.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-2.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-3.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-4.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-5.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-6.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-7.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-8.jpg"></div>
+            <div class="scroll-item"><img src="assets/m-9.jpg"></div>
+        </div>
+        <button class="btn" style="background: #333; margin-top: 20px;" onclick="navTo(4)">My Words ✉️</button>
+    </section>
+
+    <section id="page4" class="page">
+        <div class="letter-paper" id="letterPaper">
+            <div id="typewriter"
+                style="font-family: 'Courier New', monospace; font-size: 1.1rem; line-height: 1.5; color: #333; text-align: left;">
+            </div>
+            <div class="wax-seal">Papa</div>
+        </div>
+        
+        <!-- Small Skip Button -->
+        <button id="skipBtn" class="btn-skip" onclick="skipTyping()">Skip Typing ⚡</button>
+
+        <button class="btn" onclick="location.reload()"
+            style="background:transparent; color: #888; border: 1px solid #ccc; margin-top: 20px;">Love Loop🔄</button>
+    </section>
+
+    <script>
+        const text = `･Indha naal unakku romba special, aana enakku adhavida special nee en vaazhkaila irukkaradhu.
+･Nee eppovum santhoshama sirichitte irukkanum.
+･Indha birthday unakku marakka mudiyadha ninaivugalai tharattum.
+･Un mugathula sirippu eppovum kuraiyaama na epovum pathupee. 
+･Nee en vaazhkaila vandhadhukku apram dhaan anboda arthameyy enakku purinjadhuu. 
+･Nee enahh purinjukitta maadhiri yaarum purinjukala.
+･Kashtam vandhaalum, santhosham vandhaalum en ninaivula mudhala varradhu nee dhaan.
+･Naan eppovum un pakkathula irundhu unakku support aa iruppen.
+･Indha birthday-la irundhu un vaazhkaila ella nalladhum aarambamaaganum.
+
+･Un kanavugal ellam nijamaaganum.
+
+･Kashtam edhu vandhaalum nee adha kadanthu periya vetri adaiyanum.
+
+･Un mugathula irukkura sirippu eppovum maraya koodadhu.
+
+･Unakku pidicha ella vishayangalum unnai thedi varanum.
+
+･Naan vendikkaradhu onnu dhaan — nee eppovum santhoshama irukkanum.
+･En vaazhkaila nadandha azhagana vishayam-na adhu nee dhaan.
+･Un manasu pola un vaazhkaiyum azhaga irukkanum.
+･Un sirippu eppovum kuraiyaama irukkanum.
+･Pirandha Naal Vaazhthukkal da! ❤️🎂✨
+Nee enakku eppovum favourite person dhaan! 🫶🏻🥹❤️`;
+
+        let interval;
+        let isTyping = false;
+
+        function checkLogin() {
+            const u = document.getElementById('username').value.toLowerCase();
+            const p = document.getElementById('password').value.toLowerCase();
+            if (u === "nivi" && p === "sibi") {
+                navTo(1);
+                startHearts();
+            } else {
+                document.getElementById('error').style.display = "block";
+            }
+        }
+
+        function navTo(n) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + n).classList.add('active');
+            if (n === 2) { setupCarousel(); }
+            if (n === 4) { setTimeout(typeWriter, 500); }
+        }
+
+        function startHearts() {
+            const container = document.getElementById('heart-container');
+            const emojis = ['❤️', '💖', '✨', '🌸', '🎁'];
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'heart-bg';
+                h.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                h.style.left = Math.random() * 100 + "vw";
+                h.style.fontSize = (Math.random() * 20 + 10) + "px";
+                h.style.filter = `blur(${Math.random() * 2}px)`;
+                h.style.animationDuration = (Math.random() * 4 + 3) + "s";
+                container.appendChild(h);
+                setTimeout(() => h.remove(), 7000);
+            }, 300);
+        }
+
+        let currentRotation = 0;
+        const cellCount = 8;
+        function setupCarousel() {
+            const cells = document.querySelectorAll('.carousel__cell');
+            const theta = 360 / cellCount;
+            const radius = Math.round((230 / 2) / Math.tan(Math.PI / cellCount));
+            cells.forEach((cell, i) => {
+                cell.style.transform = `rotateY(${i * theta}deg) translateZ(${radius}px)`;
+            });
+        }
+
+        function rotateCarousel(dir) {
+            currentRotation += dir * -45;
+            document.getElementById('carousel').style.transform = `rotateY(${currentRotation}deg)`;
+        }
+
+        function typeWriter() {
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            const target = document.getElementById('typewriter');
+            const paper = document.getElementById('letterPaper');
+            target.innerHTML = "";
+            let i = 0;
+            isTyping = true;
+            document.getElementById('skipBtn').style.display = "inline-block";
+
+            interval = setInterval(() => {
+                target.innerHTML += text.charAt(i) === "\n" ? "<br>" : text.charAt(i);
+                i++;
+                
+                // Auto scroll paper as it types
+                paper.scrollTop = paper.scrollHeight;
+
+                if (i >= text.length) {
+                    clearInterval(interval);
+                    isTyping = false;
+                    document.getElementById('skipBtn').style.display = "none";
+                }
+            }, 50);
+        }
+
+        function skipTyping() {
+            if (isTyping) {
+                clearInterval(interval);
+                isTyping = false;
+                const target = document.getElementById('typewriter');
+                const paper = document.getElementById('letterPaper');
+                
+                // Instantly replace text with formatted newlines
+                target.innerHTML = text.replace(/\n/g, "<br>");
+                document.getElementById('skipBtn').style.display = "none";
+                
+                // Scroll to top or bottom based on preference, let's keep it visible
+                paper.scrollTop = 0;
+            }
+        }
+    </script>
+</body>
+
+</html>
